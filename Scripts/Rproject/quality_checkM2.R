@@ -20,7 +20,7 @@ parser <- ArgumentParser(prog= "quality_checkM2", description= "Analisys from ch
 parser$add_argument(
   "-v","--version",
   action="version",
-  version="%(prog)s 1.0.0"
+  version="%(prog)s 1.0.2"
 )
 
 parser$add_argument(
@@ -55,6 +55,13 @@ parser$add_argument(
   help = "Select the number of plot columns"
 )
 
+parser$add_argument(
+  "-s", "--size",
+  default = 100000,
+  type = "double",
+  help = "Select maximun genome size of the plot in Mb"
+)
+
 args <- parser$parse_args()
 
 #Path to checkm2 results
@@ -84,7 +91,7 @@ checkM2_quality <- checkM2 %>% map(function(checkM2_df) {
   checkM2_df %>% mutate(SAMPLE = as.integer(str_extract(Name, "(?<=^S)\\d+"))) %>%
   mutate(Completeness_General = as.double(Completeness_General), Contamination = as.double(Contamination)) %>% 
   mutate(Quality = ifelse((Completeness_General >= 90.0 & Contamination <= 5.0), "1.High",
-                            ifelse((Completeness_General >= 50.0 & Contamination <= 10.0), "2.Medium", "3.Low"))) %>% filter(Genome_Size <= 80000000) #80 Mb
+                            ifelse((Completeness_General >= 50.0 & Contamination <= 10.0), "2.Medium", "3.Low"))) %>% filter(Genome_Size <= args$size * 1000000)
 })
 
 #Count MAGs by quality
@@ -145,9 +152,11 @@ quality_plot2 <- pmap(list(checkM2_quality, list_checkm2, count), function(df, d
   theme_bw()
 })
 
+N_files <- length(list_checkm2)
+
 #Combine all plots
 combined_plot <- wrap_plots(quality_plot2, ncol = args$grid_columns) + plot_layout(guides = "collect", axes = "collect")
 combined_plot 
-ggsave(filename = paste0(out_path, "/checkM2_scatterplot.png"), combined_plot, width = 16, height = 8)
+ggsave(filename = paste0(out_path, "/checkM2_scatterplot.png"), combined_plot, width = 16, height = N_files*4/args$grid_columns)
 
 

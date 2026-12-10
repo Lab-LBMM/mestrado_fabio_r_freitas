@@ -1,20 +1,20 @@
-Pantoea stewartii
 Pantoea vagans
-Pseudomonas oryzihabitans
+Pantoea stewartii
 Pantoea anthophila
-Burkholderia ambifaria
-Pantoea sp. JZ29
-Burkholderia lata
 Burkholderia stagnalis
+Burkholderia lata
+Pseudomonas oryzihabitans
+Burkholderia ambifaria
 Pantoea ananatis
-Acinetobacter sp. 2019-01-05
-Burkholderia sp. B21-007
+Pantoea sp. JZ29
+Burkholderia contaminans
+Enterobacter pseudoroggenkampii
+Burkholderia cepacia
+Acinetobacter seifertii
+Pseudonocardia sp. HH130629-09
 Pseudomonas sp. Pso3
 Acinetobacter baumannii
-Enterobacter pseudoroggenkampii
-Acinetobacter chenhuanii
-Burkholderia contaminans
-Klebsiella pneumoniae
-Enterobacter hormaechei
-Acinetobacter seifertii
 Pseudomonas benzopyrenica
+Acinetobacter vivianii
+Klebsiella aerogenes
+Acinetobacter nosocomialis

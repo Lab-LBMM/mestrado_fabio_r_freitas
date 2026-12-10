@@ -27,7 +27,7 @@ parser <- ArgumentParser()
 parser$add_argument(
   "-v","--version",
   action="version",
-  version="%(prog)s 1.0.0"
+  version="%(prog)s 1.1.0"
 )
 
 parser$add_argument(
@@ -36,6 +36,14 @@ parser$add_argument(
  type = "character",
  default = "./",
  help = "Path to input folder with report files from Kraken2. The files to be imported must have 'report' in their name."
+)
+
+parser$add_argument(
+  "-o",
+  "--output",
+  type = "character",
+  default = "./",
+  help = "Path to plot output."
 )
 
 parser$add_argument(
@@ -65,7 +73,7 @@ files_list <- basename(files_path)
 kreports <- files_path %>% map(~read_tsv(., col_names = c("Percentage", "Reads", "Reads_taxon", "Taxon_rank", "TaxID", "Classification")))
 
 ## Change namos of each dataframe inside the lists based on the file name
-names <- files_list %>% map(~gsub("_kraken2_report.txt_bracken_species.report","",.))
+names <- files_list %>% map(~gsub(args$sub,"",.))
 names(kreports) <- names
 kreports <- map2(kreports, names, function(df, name){
   df %>% rename(!!name := Percentage)
@@ -147,15 +155,27 @@ overall <- kreports %>% map(~filter(., Taxon_rank == "D" | Taxon_rank == "U") %>
 #All domains and unclassified
 overall_join <- overall %>% reduce(~full_join(.x,.y, by = "Classification", .)) %>% 
   relocate(Classification, .before = everything()) %>% pivot_longer(cols = -Classification)
-overall_join$Classification <- gsub("unclassified", "Unclassified",overall_join$Classification)
+overall_join$Classification <- gsub("unclassified", "Unclassified", overall_join$Classification)
 
-#overall_join <- overall_join 
+
 #Bar plot
-overall_plot <- overall_join %>% 
-  ggplot(aes(x = name, fill = Classification, weight = value)) + 
-  geom_bar() + scale_fill_viridis_d(option = "G", direction = -1) +
+overall_plot <- overall_join %>% mutate(
+  label_plot = ifelse(
+    (tolower(Classification) %in% c("unclassified", "bacteria")) & value > 5,
+    sprintf("%.1f", value), "")
+  ) %>% 
+  ggplot(aes(x = name, fill = Classification, y = value)) + 
+  geom_col() + 
+  geom_text(
+    aes(label = label_plot),
+    position = position_stack(vjust = 0.5),
+    color = "white",
+    size = 3.1,
+    fontface = "bold"
+  ) +
+  scale_fill_viridis_d(option = "G", direction = -1) +
   labs(x = "Samples", y = "Relative Abundance (%)") + 
   theme_minimal(base_size = 12) + 
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
-ggsave("../../Plots/kraken2_plot.png", plot = overall_plot)
+ggsave(paste0(args$output, "/kraken2_plot.png"), plot = overall_plot)
 print(overall_plot)

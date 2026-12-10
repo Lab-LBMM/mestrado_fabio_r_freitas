@@ -1,20 +1,20 @@
-Tatumella ptyseos
 Gluconobacter sphaericus
-Gluconobacter frateurii
+Tatumella ptyseos
 Asaia bogorensis
+Gluconobacter frateurii
 Pantoea sp. Z09
-Gluconobacter albidus
-Erwinia sp. BNK-25
 Weissella cibaria
-Pantoea stewartii
-Enterobacter hormaechei
+Gluconobacter albidus
 Gluconobacter japonicus
-Pantoea sp. GABEPS69
-Neoasaia chiangmaiensis
-Klebsiella pneumoniae
-Pantoea eucrina
 Pantoea rwandensis
+Neoasaia chiangmaiensis
+Achromobacter xylosoxidans
+Pantoea eucrina
+Pantoea sp. GABEPS69
 Enterobacter wuhouensis
+Serratia marcescens
+Enterobacter cancerogenus
 Asaia lannensis
+Pseudomonas alabamensis
+Pseudomonas extremorientalis
 Gluconobacter oxydans
-Escherichia coli

@@ -1,20 +1,20 @@
 Pantoea anthophila
 Pantoea stewartii
-Pseudomonas monteilii
-Pseudomonas amygdali
-Pseudomonas fortuita
-Pseudomonas alloputida
-Pantoea sp. JZ29
-Pantoea ananatis
-Pseudomonas sp. D5(2026)
 Pantoea sp. GABEPS69
-Klebsiella pneumoniae
-Escherichia coli
-Acinetobacter sp. 2019-01-05
-Stutzerimonas chloritidismutans
-Enterobacter hormaechei
-Acinetobacter baumannii
+Pantoea ananatis
+Pantoea septica
+Pseudomonas bambusae
+Pseudomonas abietaniphila
+Pseudomonas oryzihabitans
+Pseudomonas sp. F3-2
+Pseudomonas amygdali
 Acinetobacter vivianii
-Acinetobacter nosocomialis
+Lactococcus garvieae
+Klebsiella pneumoniae
+Burkholderia stagnalis
 Burkholderia lata
+Paraburkholderia edwinii
 Acinetobacter seifertii
+Citrobacter freundii
+Enterobacter hormaechei
+Escherichia coli
