@@ -11,14 +11,9 @@
 #Libraries
 suppressPackageStartupMessages(
 {library(argparse)
- library(readr)
+ library(tidyverse)
  library(R.utils)
- library(openxlsx)
- library(dplyr)
- library(stringr)
- library(tidyr)
- library(purrr)
- library(ggplot2)})
+ library(openxlsx)})
 
 #create parser object
 parser <- ArgumentParser()
@@ -27,7 +22,7 @@ parser <- ArgumentParser()
 parser$add_argument(
   "-v","--version",
   action="version",
-  version="%(prog)s 1.1.0"
+  version="%(prog)s 1.1.2"
 )
 
 parser$add_argument(
@@ -36,6 +31,14 @@ parser$add_argument(
  type = "character",
  default = "./",
  help = "Path to input folder with report files from Kraken2. The files to be imported must have 'report' in their name."
+)
+
+parser$add_argument(
+  "-e",
+  "--especies_number",
+  type = "double",
+  default = 30,
+  help = "Number of top species to include in the list"
 )
 
 parser$add_argument(
@@ -53,6 +56,14 @@ parser$add_argument(
  default = FALSE,
  help = "Use this flag for a list of folders where each contains a sample's Kraken2 report file."
 )
+
+parser$add_argument(
+  "-p",
+  "--plot",
+  action = "store_true",
+  default = FALSE,
+  help = "Use this flag to generate a plot"
+)
  
 parser$add_argument(
     "--sub",
@@ -64,6 +75,7 @@ parser$add_argument(
 args <- parser$parse_args()
 
 dir_path <- args$input
+dir.create(args$output)
 
 ##Get the list of files with path
 files_path <- list.files(path = dir_path, pattern = "report", full.names = TRUE, recursive = args$folders )
@@ -111,7 +123,7 @@ list_ABBM <- bacteria[grepl("^ABBM", names(bacteria))] %>%
   rowwise() %>% mutate(Total_Abundance = sum(c_across(where(is.numeric)), na.rm = TRUE)) %>% ungroup()
 list_ABBM_genus <- list_ABBM %>% mutate(Genus = word(str_remove(Classification, "^Candidatus\\s+|^Ca\\.\\s+"), 1)) %>% 
   group_by(Genus) %>% arrange(desc(Total_Abundance)) %>% slice_head(n = 5) %>%  ungroup() %>%
-  arrange(desc(Total_Abundance)) %>% slice_head(n = 20) %>% select(Classification) %>% rename("ABBM" = Classification)
+  arrange(desc(Total_Abundance)) %>% slice_head(n = args$especies_number) %>% select(Classification) %>% rename("ABBM" = Classification)
 
 list_ACBM <- bacteria[grepl("^ACBM", names(bacteria))] %>% 
   reduce(~full_join(.x, .y, by = "Classification")) %>% 
@@ -119,7 +131,7 @@ list_ACBM <- bacteria[grepl("^ACBM", names(bacteria))] %>%
   rowwise() %>% mutate(Total_Abundance = sum(c_across(where(is.numeric)), na.rm = TRUE)) %>% ungroup()
 list_ACBM_genus <- list_ACBM %>% mutate(Genus = word(str_remove(Classification, "^Candidatus\\s+|^Ca\\.\\s+"), 1)) %>% 
   group_by(Genus) %>% arrange(desc(Total_Abundance)) %>% slice_head(n = 5) %>%  ungroup() %>%
-  arrange(desc(Total_Abundance)) %>% slice_head(n = 20) %>% select(Classification) %>% rename("ACBM" = Classification)
+  arrange(desc(Total_Abundance)) %>% slice_head(n = args$especies_number) %>% select(Classification) %>% rename("ACBM" = Classification)
 
 list_ALBM <- bacteria[grepl("^ALBM", names(bacteria))] %>% 
   reduce(~full_join(.x, .y, by = "Classification")) %>% 
@@ -127,7 +139,7 @@ list_ALBM <- bacteria[grepl("^ALBM", names(bacteria))] %>%
   rowwise() %>% mutate(Total_Abundance = sum(c_across(where(is.numeric)), na.rm = TRUE)) %>% ungroup()
 list_ALBM_genus <- list_ALBM %>% mutate(Genus = word(str_remove(Classification, "^Candidatus\\s+|^Ca\\.\\s+"), 1)) %>% 
   group_by(Genus) %>% arrange(desc(Total_Abundance)) %>% slice_head(n = 5) %>%  ungroup() %>%
-  arrange(desc(Total_Abundance)) %>% slice_head(n = 20) %>% select(Classification) %>% rename("ALBM" = Classification)
+  arrange(desc(Total_Abundance)) %>% slice_head(n = args$especies_number) %>% select(Classification) %>% rename("ALBM" = Classification)
 
 list_ASBM <- bacteria[grepl("^ASBM", names(bacteria))] %>% 
   reduce(~full_join(.x, .y, by = "Classification")) %>% 
@@ -135,14 +147,14 @@ list_ASBM <- bacteria[grepl("^ASBM", names(bacteria))] %>%
   rowwise() %>% mutate(Total_Abundance = sum(c_across(where(is.numeric)), na.rm = TRUE)) %>% ungroup()
 list_ASBM_genus <- list_ASBM %>% mutate(Genus = word(str_remove(Classification, "^Candidatus\\s+|^Ca\\.\\s+"), 1)) %>% 
   group_by(Genus) %>% arrange(desc(Total_Abundance)) %>% slice_head(n = 5) %>%  ungroup() %>%
-  arrange(desc(Total_Abundance)) %>% slice_head(n = 20) %>% select(Classification) %>% rename("ASBM" = Classification)
+  arrange(desc(Total_Abundance)) %>% slice_head(n = args$especies_number) %>% select(Classification) %>% rename("ASBM" = Classification)
 
 sample_group <- c(list_ABBM_genus, list_ACBM_genus, list_ALBM_genus, list_ASBM_genus)
 
 #Write a csv file for each list
 
 for (list in seq_along(sample_group)){
-  write.table(sample_group[list], file = paste0("../../Output/", names(sample_group[list]) , "_k2bac.txt"), 
+  write.table(sample_group[list], file = paste0(args$output, "/", names(sample_group[list]) , "_k2bac.txt"), 
               quote = FALSE, row.names = FALSE, col.names = FALSE)
 } 
 
@@ -157,7 +169,7 @@ overall_join <- overall %>% reduce(~full_join(.x,.y, by = "Classification", .)) 
   relocate(Classification, .before = everything()) %>% pivot_longer(cols = -Classification)
 overall_join$Classification <- gsub("unclassified", "Unclassified", overall_join$Classification)
 
-
+if (args$plot){
 #Bar plot
 overall_plot <- overall_join %>% mutate(
   label_plot = ifelse(
@@ -178,4 +190,4 @@ overall_plot <- overall_join %>% mutate(
   theme_minimal(base_size = 12) + 
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
 ggsave(paste0(args$output, "/kraken2_plot.png"), plot = overall_plot)
-print(overall_plot)
+print(overall_plot)}
