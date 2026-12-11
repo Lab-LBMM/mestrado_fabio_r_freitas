@@ -20,7 +20,7 @@ parser <- ArgumentParser(prog= "quality_checkM2", description= "Analisys from ch
 parser$add_argument(
   "-v","--version",
   action="version",
-  version="%(prog)s 1.0.2"
+  version="%(prog)s 1.0.3"
 )
 
 parser$add_argument(
@@ -91,7 +91,8 @@ checkM2_quality <- checkM2 %>% map(function(checkM2_df) {
   checkM2_df %>% mutate(SAMPLE = as.integer(str_extract(Name, "(?<=^S)\\d+"))) %>%
   mutate(Completeness_General = as.double(Completeness_General), Contamination = as.double(Contamination)) %>% 
   mutate(Quality = ifelse((Completeness_General >= 90.0 & Contamination <= 5.0), "1.High",
-                            ifelse((Completeness_General >= 50.0 & Contamination <= 10.0), "2.Medium", "3.Low"))) %>% filter(Genome_Size <= args$size * 1000000)
+                            ifelse((Completeness_General >= 50.0 & Contamination <= 10.0), "2.Medium", "3.Low"))) %>% 
+    filter(Genome_Size <= args$size * 1000000) %>% mutate(Contamination_cap = pmin(Contamination, 20))
 })
 
 #Count MAGs by quality
@@ -109,14 +110,16 @@ count <- quality_count %>% map(function(df){
     add_row(Quality = "Total", MAGs = paste0(as.character(sum(df$'Total MAGs')), " (100%)")) %>% select(Quality, MAGs)
 })
 
+cap <- 
+
 #Create all individual plots for each checkM2 file
 quality_plot2 <- pmap(list(checkM2_quality, list_checkm2, count), function(df, dfname, count_df){
 
-  df %>%  ggplot(aes(x = Completeness_General, y = Contamination)) +
+  df %>%  ggplot(aes(x = Completeness_General, y = Contamination_cap)) +
   geom_hline(yintercept = 5, linetype = "dashed", color = "grey20") +
   geom_vline(xintercept = 90, linetype = "dashed", color = "grey20") +
   geom_point(aes(size = Genome_Size, color = Quality), alpha = 0.7) +
-    coord_cartesian(ylim = c(0, 100)) +
+    coord_cartesian(ylim = c(0, 20)) +
   
   scale_color_manual(
     name = "MAG quality",
@@ -149,7 +152,7 @@ quality_plot2 <- pmap(list(checkM2_quality, list_checkm2, count), function(df, d
     x = "Completeness (%)",
     y = "Contamination (%)"
   ) +
-  theme_bw()
+  theme_bw(base_size = 14)
 })
 
 N_files <- length(list_checkm2)
@@ -157,6 +160,6 @@ N_files <- length(list_checkm2)
 #Combine all plots
 combined_plot <- wrap_plots(quality_plot2, ncol = args$grid_columns) + plot_layout(guides = "collect", axes = "collect")
 combined_plot 
-ggsave(filename = paste0(out_path, "/checkM2_scatterplot.png"), combined_plot, width = 16, height = N_files*4/args$grid_columns)
+ggsave(filename = paste0(out_path, "/checkM2_scatterplot.png"), combined_plot, width = 15, height = N_files*4/args$grid_columns)
 
 
