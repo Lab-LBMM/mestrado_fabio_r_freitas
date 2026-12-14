@@ -15,7 +15,7 @@ This repository contains scripts for metagenomics results analysis, located in t
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/Lab-LBMM/mestrado_fabio_r_freitas.git](https://github.com/Lab-LBMM/mestrado_fabio_r_freitas.git)
+   git clone https://github.com/Lab-LBMM/mestrado_fabio_r_freitas.git
    
    cd mestrado_fabio_r_freitas
 
@@ -34,7 +34,8 @@ The R scripts are located in Scripts/Rproject/. View available options using:
 This work is being carried out with support from the São Paulo Research Foundation (FAPESP), Brazil. Project number 2024/19418-0.
 
 ## Computational Resources: 
-*This research is being supported by resources supplied by the Center for Scientific Computing (NCC/GridUNESP) of São Paulo State University (UNESP).
 
-*This work makes use of resources provided by the Centro Nacional de Processamento de Alto Desempenho em São Paulo (CENAPAD-SP).
+* This research is being supported by resources supplied by the Center for Scientific Computing (NCC/GridUNESP) of São Paulo State University (UNESP).
+
+* This work makes use of resources provided by the Centro Nacional de Processamento de Alto Desempenho em São Paulo (CENAPAD-SP).
 
